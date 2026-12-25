@@ -6,6 +6,8 @@
 
 Bridge hooks that save ACF Flexible Content field values and reference keys into WordPress post revisions, enabling recovery after accidental data loss.
 
+> **Warning:** version 1.0.0 can delete the sections of a page when it is saved in the classic editor. Do not use it on a live site. See [Known problems](docs/user-guide.md#known-problems).
+
 ## The Problem
 
 ACF Flexible Content fields store data using dynamic post meta keys:
@@ -16,7 +18,7 @@ ACF Flexible Content fields store data using dynamic post meta keys:
 | Ref keys | `_sections_0_title`, `_sections_1_image` | Map field → field definition |
 | Group ref | `_sections` | Field group reference |
 
-WordPress core revisions (even 6.4+) cannot track these dynamic keys. When ACF field groups are accidentally corrupted or meta keys are deleted during maintenance, **all flexible content data becomes unrecoverable** — even though the values still exist in the database.
+WordPress itself does not copy these dynamic keys to revisions. ACF PRO does, but it has no copies of options pages, no summary of section changes and no command line tools for them.
 
 ## The Solution
 
@@ -24,14 +26,18 @@ This plugin hooks into WordPress's revision system to copy ACF Flexible Content 
 
 - On **revision creation** (`_wp_put_post_revision`) — copies all `sections_%` and `_sections_%` meta
 - On **revision restore** (`wp_restore_post_revision`) — restores all meta and clears ACF cache
-- On **field group import** (`acf/import_field_group`) — snapshots the current state for recovery
+- On **field group import** (`acf/import_field_group`) — keeps a copy of the field group
 
 ## Features
 
-- **Automatic** — No configuration needed. Works on every save and revision restore.
-- **Integrity Check** — Detect orphaned meta keys and missing reference keys via WP-CLI or admin UI.
-- **Import Safety** — Automatic snapshots before `acf/import_field_group()` modifications.
-- **Clean** — Only affects `sections_%` and `_sections_%` meta keys. No custom tables.
+- **Revisions:** sections are copied with each revision and shown as an **ACF Sections** row on the revisions screen
+- **Options pages:** the last 20 states, listed and restored with WP-CLI
+- **Guard and recovery:** stops or repairs a save that loses most sections
+- **Drift notice:** tells when section data was changed outside the admin
+- **Integrity check:** finds missing reference keys, in the admin and with WP-CLI
+- No settings and no custom tables
+
+Most tools expect a flexible content field named `sections`.
 
 ## Requirements
 
@@ -48,7 +54,7 @@ This plugin hooks into WordPress's revision system to copy ACF Flexible Content 
 ## WP-CLI Commands
 
 ```bash
-# Run integrity check on all pages
+# Run integrity check on all published posts and pages
 wp acf-revisions check
 
 # Check and auto-fix issues
@@ -60,33 +66,44 @@ wp acf-revisions check --post_id=123
 # List field group snapshots
 wp acf-revisions snapshots
 
-# Test the bridge hooks
-wp acf-revisions test-bridge 123
+# Show and check the section data of a post
+wp acf-revisions test_bridge 123
+
+# List revisions of a post, or compare one with the post
+wp acf-revisions revisions 123
+wp acf-revisions revisions 123 456
+
+# Restore sections from a revision
+wp acf-revisions restore 456
+
+# List or restore options page copies
+wp acf-revisions options
+wp acf-revisions options restore -1
 ```
 
 ## Filters
 
 ```php
-// Customize monitored post types (default: page, post)
-add_filter( 'acf_revisions_post_types', function( $types ) {
-    return array( 'page', 'post', 'my_cpt' );
-} );
-
-// Customize field group key (default: group_69577fd380786)
-add_filter( 'acf_revisions_field_group_key', function( $key ) {
-    return 'group_my_custom_key';
+// Post types to watch (default: page, post). Add it in a plugin or mu-plugin.
+add_filter( 'acfr_post_types', function( $types ) {
+    $types[] = 'my_cpt';
+    return $types;
 } );
 ```
 
+All hooks: [docs/hooks.md](docs/hooks.md).
+
+## Documentation
+
+- [User guide](docs/user-guide.md)
+- [Architecture](docs/architecture.md)
+- [Hooks and API](docs/hooks.md)
+- [Development and release](docs/development.md)
+- [Review, 25 December 2026](docs/reports/2026-12-25-review.md)
+
 ## Changelog
 
-### 1.0.0
-- Initial release
-- Bridge hooks for ACF flexible content meta revisioning
-- Field group import snapshots
-- WP-CLI commands: check, snapshots, test-bridge
-- Admin tools page with integrity check
-- Uninstall cleanup
+See [CHANGELOG.md](CHANGELOG.md).
 
 ## Author
 
