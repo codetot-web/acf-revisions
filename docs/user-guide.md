@@ -21,7 +21,7 @@ Most tools read only a flexible content field named **`sections`**. Copying to r
 
 ## Install
 
-Needs WordPress 6.4+, PHP 7.4+ and ACF PRO 6.0+. Upload the plugin folder to `wp-content/plugins` and activate it. Without ACF PRO it refuses to activate. There are no settings.
+Needs WordPress 6.4+, PHP 8.3+ (release 1.0.0: 7.4+) and ACF PRO 6.0+. Upload the plugin folder to `wp-content/plugins` and activate it. Without ACF PRO it refuses to activate. There are no settings.
 
 The plugin is not on WordPress.org.
 

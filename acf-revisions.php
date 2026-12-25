@@ -5,7 +5,7 @@
  * Description:       Bridge hooks that save ACF Flexible Content field values and reference keys into WordPress post revisions, enabling recovery after accidental data loss.
  * Version:           1.0.0
  * Requires at least: 6.4
- * Requires PHP:      7.4
+ * Requires PHP:      8.3
  * Author:            CODE TOT JSC
  * Author URI:        https://codetot.com
  * License:           GPL v2 or later

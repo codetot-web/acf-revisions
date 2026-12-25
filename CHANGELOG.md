@@ -11,6 +11,7 @@ All notable changes to ACF Revisions are documented in this file.
 - User guide, architecture, hooks, development notes and a review with known problems.
 
 ### Changed
+- PHP 8.3 or later is required. Before, 7.4.
 - The guard looks at all detected flexible content fields.
 
 ### Fixed

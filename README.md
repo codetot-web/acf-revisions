@@ -43,7 +43,7 @@ Most tools expect a flexible content field named `sections`.
 
 - WordPress 6.4+
 - ACF Pro 6.0+
-- PHP 7.4+
+- PHP 8.3+
 
 ## Installation
 

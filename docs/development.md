@@ -12,7 +12,7 @@ Integration tests, only on a **throwaway** site with ACF PRO and the plugin acti
 wp eval-file wp-content/plugins/acf-revisions/tests/integration.php
 ```
 
-They send the same data as the editors, but do not use a browser. They are not part of CI, because ACF PRO is a paid plugin. Last run on PHP 7.4 and 8.2, WordPress 7.2 and ACF PRO 6.2.7.
+They send the same data as the editors, but do not use a browser. They are not part of CI, because ACF PRO is a paid plugin. Last run on PHP 8.3 and 8.4, WordPress 7.2 and ACF PRO 6.2.7.
 
 The **Plugin Check** workflow, despite its name, only lists files, checks PHP syntax and prints the plugin header.
 
