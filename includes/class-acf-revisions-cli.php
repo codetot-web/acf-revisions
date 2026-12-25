@@ -219,7 +219,7 @@ class ACFR_CLI extends WP_CLI_Command {
 	/**
 	 * Restore ACF sections meta from a revision to its parent post.
 	 *
-	 * Copies all sections_% and _sections% meta from the revision post
+	 * Copies the layout list and all sections_% and _sections% meta from the revision post
 	 * back to the parent post. Creates a backup of the current state
 	 * first in wp_options (_acfr_restore_backup_{post_id}).
 	 *
@@ -252,11 +252,19 @@ class ACFR_CLI extends WP_CLI_Command {
 		) );
 
 		// Show summary before restoring.
-		$rev_meta_count = count( acfr_get_bridge()->get_acf_section_meta( $rev_id ) );
-		$cur_meta_count = count( acfr_get_bridge()->get_acf_section_meta( $parent_id ) );
+		$rev_meta       = acfr_get_raw_sections_meta( $rev_id );
+		$rev_meta_count = count( $rev_meta );
+		$cur_meta_count = count( acfr_get_raw_sections_meta( $parent_id ) );
 
 		WP_CLI::log( "Current ACF keys on post: $cur_meta_count" );
 		WP_CLI::log( "ACF keys on revision:   $rev_meta_count" );
+
+		if ( ! acfr_has_section_data( $rev_meta ) ) {
+			WP_CLI::error( "Revision $rev_id has no ACF section data. Nothing was changed." );
+		}
+		if ( ! isset( $rev_meta['sections'] ) ) {
+			WP_CLI::warning( 'The revision has no layout list. The present list is kept.' );
+		}
 
 		// Confirm.
 		WP_CLI::confirm( 'Proceed with restore?' );
@@ -661,10 +669,43 @@ class ACFR_CLI extends WP_CLI_Command {
 WP_CLI::add_command( 'acf-revisions', 'ACFR_CLI' );
 
 /**
+ * Get the layout list, values and reference keys of the sections field.
+ *
+ * @param int $post_id Post or revision ID.
+ * @return array<string, string> Meta key => value as stored.
+ */
+function acfr_get_raw_sections_meta( int $post_id ): array {
+	$sections = array();
+	foreach ( (array) get_post_meta( $post_id ) as $key => $values ) {
+		if ( 'sections' === $key || str_starts_with( $key, 'sections_' ) || str_starts_with( $key, '_sections' ) ) {
+			// The first value, as ACF does.
+			$sections[ $key ] = reset( $values );
+		}
+	}
+	return $sections;
+}
+
+/**
+ * Whether section meta holds more than reference keys.
+ *
+ * @param array $meta Result of acfr_get_raw_sections_meta().
+ * @return bool
+ */
+function acfr_has_section_data( array $meta ): bool {
+	foreach ( array_keys( $meta ) as $key ) {
+		if ( ! str_starts_with( $key, '_' ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
  * Restore ACF sections meta from a revision.
  *
  * @param int $rev_id Revision post ID.
- * @return int Parent post ID.
+ * @return int Number of meta keys copied.
+ * @throws InvalidArgumentException If the post is not a revision or has no section data.
  */
 function acfr_restore_revision( int $rev_id ): int {
 	$parent_id = wp_is_post_revision( $rev_id );
@@ -672,30 +713,28 @@ function acfr_restore_revision( int $rev_id ): int {
 		throw new InvalidArgumentException( esc_html( "Post $rev_id is not a revision." ) );
 	}
 
-	// 1. Backup current ACF meta.
-	$current_backup = array();
-	$meta = get_post_meta( $parent_id );
-	foreach ( $meta as $key => $values ) {
-		if ( str_starts_with( $key, 'sections_' ) || str_starts_with( $key, '_sections' ) ) {
-			$current_backup[ $key ] = end( $values );
-		}
+	// Without section data in the revision, a restore would only delete.
+	$rev_meta = acfr_get_raw_sections_meta( $rev_id );
+	if ( ! acfr_has_section_data( $rev_meta ) ) {
+		throw new InvalidArgumentException( esc_html( "Revision $rev_id has no ACF section data. Nothing was changed." ) );
 	}
+
+	// 1. Backup current ACF meta.
+	$current_backup = acfr_get_raw_sections_meta( $parent_id );
 	update_option( '_acfr_restore_backup_' . $parent_id, $current_backup, false );
 
-	// 2. Delete current ACF meta on parent.
+	// 2. Delete current ACF meta on parent. Keep the layout list when the revision has none.
 	foreach ( array_keys( $current_backup ) as $key ) {
-		delete_post_meta( $parent_id, $key );
+		if ( 'sections' !== $key || isset( $rev_meta['sections'] ) ) {
+			delete_post_meta( $parent_id, $key );
+		}
 	}
 
-	// 3. Copy sections_% and _sections_% meta from revision to parent.
-	$rev_meta = get_post_meta( $rev_id );
-	$copied   = 0;
-	foreach ( $rev_meta as $key => $values ) {
-		if ( str_starts_with( $key, 'sections_' ) || str_starts_with( $key, '_sections' ) ) {
-			$val = maybe_unserialize( end( $values ) );
-			update_post_meta( $parent_id, $key, $val );
-			$copied++;
-		}
+	// 3. Copy the layout list, values and reference keys from revision to parent.
+	$copied = 0;
+	foreach ( $rev_meta as $key => $value ) {
+		update_post_meta( $parent_id, $key, wp_slash( maybe_unserialize( $value ) ) );
+		$copied++;
 	}
 
 	// 4. Ensure _sections ref key exists.

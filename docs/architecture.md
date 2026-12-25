@@ -1,6 +1,6 @@
 # Architecture
 
-Describes the `main` branch at `de6cb9a`. Tag `v1.0.0` is `4f9a5b8`; later commits added the detection of field names, without a new version number.
+Describes the `main` branch. Release 1.0.0 (`4f9a5b8`) differs, see the [changelog](../CHANGELOG.md).
 
 | File | Role |
 | --- | --- |
@@ -36,20 +36,22 @@ These parts ignore the detection and use the name `sections`: integrity check, g
 | Copy to the revision | `_wp_put_post_revision` 10 | ACF first, then `copy_acf_meta_to_revision()` |
 
 - **Guard:** classic editor only. Stops the save when `sections` has 2 or more rows and 10 or more values, and fewer than half of the rows are submitted with content. No filled row at all counts as clearing on purpose.
-- **Recovery:** when `sections` has 2 or more rows and 5 values or fewer after the save, all `sections_*` keys are put back from `_acfr_before`. The count is not compared with the count before the save.
+- **Recovery:** when `sections` has 2 or more rows, a row with the same layout as before the save but without any key left is put back from `_acfr_before`. Emptied values keep their keys, so clearing fields is not undone.
 
 ## A restore
 
 In the admin, `wp_restore_post_revision` runs `restore_acf_meta_from_revision()`: remove the present keys, copy those of the revision, add `_sections` when missing, reset the ACF stores. A revision without section data changes nothing.
 
-`wp acf-revisions restore` has its own code, `acfr_restore_revision()`. It first saves the present keys to an option. It matches `sections_*` and `_sections*`, so the layout list `sections` is not restored, and it does not stop when the revision has no section data.
+`wp acf-revisions restore` has its own code, `acfr_restore_revision()`. It first saves the present keys to an option. It handles `sections`, `sections_*` and `_sections*`, including group fields. It throws an exception when the revision has only reference keys or nothing. When only the layout list is missing, the present list is kept.
 
 ## ACF PRO does the same work
 
 ACF PRO copies its fields to the revision on `_wp_put_post_revision` and back on `wp_restore_post_revision` (`includes/revisions.php`, read in ACF PRO 6.2.7). Both run before this plugin. Two things follow:
 
 - After an ACF save the revision already holds the section keys when this plugin starts copying.
-- `delete_post_meta()` in WordPress replaces a revision ID with the ID of its parent. `delete_acf_section_meta( $revision_id )` therefore deletes from the **live post**. Code that works on a revision must use `delete_metadata( 'post', ... )`.
+- `delete_post_meta()`, `add_post_meta()` and `update_post_meta()` in WordPress replace a revision ID with the ID of its parent, so they change the **live post**. Code that works on a revision must use `delete_metadata( 'post', ... )` and the like.
+
+WordPress removes one level of backslashes from meta values when it stores them. Pass values through `wp_slash()` when copying.
 
 ## Stored data
 
@@ -60,6 +62,7 @@ ACF PRO copies its fields to the revision on `_wp_put_post_revision` and back on
 | `acfr_result` | transient, 60 seconds | Result for the Tools page | Yes |
 | `_acfr_options_backups` | option | Last 20 options page copies, oldest first | No |
 | `_acfr_restore_backup_<post_id>` | option | Sections before `wp acf-revisions restore`. No command reads it | No |
-| `_acfr_auto_restore_log`, `_acfr_auto_restore_failed` | option | Last automatic recovery, last one that was not possible | No |
+| `_acfr_auto_restore_log` | option | Last automatic recovery | No |
+| `_acfr_auto_restore_failed` | option | Only written by 1.0.0 | No |
 
 Section keys are also stored as meta of revision posts and disappear with the revision.

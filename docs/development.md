@@ -6,7 +6,15 @@ GitHub `codetot-web/acf-revisions`, branch `main`. Work on a branch and open a p
 
 Place a clone in `wp-content/plugins/acf-revisions` on a throwaway site with ACF PRO. There is nothing to build.
 
-There are no automated tests. The **Plugin Check** workflow, despite its name, only lists files, checks PHP syntax and prints the plugin header.
+Integration tests, only on a **throwaway** site with ACF PRO and the plugin active. They create and delete pages:
+
+```bash
+wp eval-file wp-content/plugins/acf-revisions/tests/integration.php
+```
+
+They send the same data as the editors, but do not use a browser. They are not part of CI, because ACF PRO is a paid plugin. Last run on PHP 7.4 and 8.2, WordPress 7.2 and ACF PRO 6.2.7.
+
+The **Plugin Check** workflow, despite its name, only lists files, checks PHP syntax and prints the plugin header.
 
 Before a release, check by hand on a site with a flexible content field named `sections`, containing a repeater and a group:
 

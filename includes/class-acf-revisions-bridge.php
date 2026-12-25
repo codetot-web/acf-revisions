@@ -428,7 +428,7 @@ class ACFR_Bridge {
 
 		// Copy meta from parent to revision.
 		foreach ( $acf_meta as $meta_key => $meta_value ) {
-			add_metadata( 'post', $revision_id, $meta_key, $meta_value );
+			add_metadata( 'post', $revision_id, $meta_key, wp_slash( $meta_value ) );
 		}
 	}
 
@@ -456,7 +456,7 @@ class ACFR_Bridge {
 
 		// 2. Restore meta from revision to parent.
 		foreach ( $revision_meta as $meta_key => $meta_value ) {
-			update_post_meta( $post_id, $meta_key, $meta_value );
+			update_post_meta( $post_id, $meta_key, wp_slash( $meta_value ) );
 		}
 
 		// 3. Ensure the _sections reference key exists (field group registration).
@@ -580,7 +580,7 @@ class ACFR_Bridge {
 		// Store the pre-save snapshot in post meta for comparison.
 		$before = $this->get_acf_section_meta( $post_id );
 		if ( ! empty( $before ) ) {
-			update_post_meta( $post_id, '_acfr_before', $before );
+			update_post_meta( $post_id, '_acfr_before', wp_slash( $before ) );
 		}
 	}
 
@@ -606,8 +606,9 @@ class ACFR_Bridge {
 
 		foreach ( $meta as $key => $values ) {
 			if ( $this->is_flex_meta_key( $key ) ) {
-				// Take the last value (most recent).
-				$acf_meta[ $key ] = maybe_unserialize( end( $values ) );
+				// Take the first value, as ACF does. Revisions made by 1.0.0 can hold
+				// a second copy without backslashes.
+				$acf_meta[ $key ] = maybe_unserialize( reset( $values ) );
 			}
 		}
 
@@ -615,9 +616,12 @@ class ACFR_Bridge {
 	}
 
 	/**
-	 * Delete all ACF section meta for a post.
+	 * Delete all ACF section meta for a post or revision.
 	 *
-	 * @param int $post_id Post ID.
+	 * Uses delete_metadata(), because delete_post_meta() replaces a revision ID
+	 * with its parent and would delete the data of the live post.
+	 *
+	 * @param int $post_id Post or revision ID.
 	 */
 	public function delete_acf_section_meta( int $post_id ): void {
 		$meta = get_post_meta( $post_id );
@@ -627,7 +631,7 @@ class ACFR_Bridge {
 
 		foreach ( $meta as $key => $values ) {
 			if ( $this->is_flex_meta_key( $key ) ) {
-				delete_post_meta( $post_id, $key );
+				delete_metadata( 'post', $post_id, $key );
 			}
 		}
 	}
@@ -944,9 +948,10 @@ class ACFR_Bridge {
 	 * Hook 7: Auto-recovery after save if sections data was lost.
 	 *
 	 * Runs at acf/save_post priority 20 (after ACF has written data).
-	 * If the sections layout array still exists but field values
-	 * have been cleared, restores them from the pre-save snapshot
-	 * captured by Hook 5.
+	 * If a row is still in the sections layout array but all its keys
+	 * are gone, restores that row from the pre-save snapshot captured
+	 * by Hook 5. Values that were emptied keep their keys, so clearing
+	 * a field is not taken for data loss.
 	 *
 	 * This catches cases that guard_before_save misses (REST API,
 	 * Gutenberg, AJAX saves).
@@ -969,27 +974,21 @@ class ACFR_Bridge {
 			return;
 		}
 
-		$value_count = $this->count_section_field_values( $post_id );
-		if ( $value_count > 5 ) {
-			return; // Data looks healthy.
-		}
-
-		// Data loss detected! Attempt auto-restore from pre-save snapshot.
 		$snapshot = get_post_meta( $post_id, '_acfr_before', true );
-		if ( empty( $snapshot ) ) {
-			// No snapshot available — log and give up.
-			update_option( '_acfr_auto_restore_failed', array(
-				'time'    => time(),
-				'post_id' => $post_id,
-				'reason'  => 'No pre-save snapshot found',
-			), false );
+		if ( empty( $snapshot ) || ! is_array( $snapshot ) ) {
 			return;
 		}
 
+		$lost_rows = $this->find_lost_rows( $current_sections, $snapshot, $this->get_acf_section_meta( $post_id ) );
+		if ( empty( $lost_rows ) ) {
+			return;
+		}
+
+		// Restore only the lost rows, so edits in other rows stay.
 		$restored = 0;
 		foreach ( $snapshot as $key => $value ) {
-			if ( str_starts_with( $key, 'sections_' ) || '_sections' === $key ) {
-				update_post_meta( $post_id, $key, $value );
+			if ( preg_match( '/^_?sections_(\d+)_/', $key, $m ) && in_array( (int) $m[1], $lost_rows, true ) ) {
+				update_post_meta( $post_id, $key, wp_slash( $value ) );
 				$restored++;
 			}
 		}
@@ -1001,9 +1000,42 @@ class ACFR_Bridge {
 		update_option( '_acfr_auto_restore_log', array(
 			'time'           => time(),
 			'post_id'        => $post_id,
-			'value_count_before' => $value_count,
+			'lost_rows'      => $lost_rows,
 			'restored_count' => $restored,
 		), false );
+	}
+
+	/**
+	 * Find rows whose layout is unchanged but whose keys are all gone.
+	 *
+	 * @param array $layouts  Layout names now, by row number.
+	 * @param array $snapshot Section meta before the save.
+	 * @param array $current  Section meta after the save.
+	 * @return int[] Row numbers.
+	 */
+	private function find_lost_rows( array $layouts, array $snapshot, array $current ): array {
+		$rows_with_values = static function ( array $meta ): array {
+			$rows = array();
+			foreach ( array_keys( $meta ) as $key ) {
+				if ( preg_match( '/^sections_(\d+)_/', $key, $m ) ) {
+					$rows[ (int) $m[1] ] = true;
+				}
+			}
+			return $rows;
+		};
+
+		$before      = $rows_with_values( $snapshot );
+		$after       = $rows_with_values( $current );
+		$old_layouts = is_array( $snapshot['sections'] ?? null ) ? $snapshot['sections'] : array();
+		$lost        = array();
+
+		foreach ( $layouts as $row => $layout ) {
+			if ( isset( $before[ $row ] ) && ! isset( $after[ $row ] ) && ( $old_layouts[ $row ] ?? null ) === $layout ) {
+				$lost[] = (int) $row;
+			}
+		}
+
+		return $lost;
 	}
 
 	/**
