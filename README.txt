@@ -22,7 +22,7 @@ This plugin bridges that gap, ensuring that when you restore a revision, all you
 * **Revision Restore** — When a revision is restored, all ACF meta is copied back and ACF's field cache is cleared.
 * **Field Group Import Safety** — Before `acf/import_field_group` modifies the flexible content field group, a snapshot is saved for recovery.
 * **Integrity Check** — Run from WP-CLI or admin UI to detect orphaned meta keys, missing reference keys, and data inconsistencies.
-* **WP-CLI Commands** — `wp acf-revisions check`, `wp acf-revisions snapshots`, `wp acf-revisions test-bridge`
+* **WP-CLI Commands** — `wp acf-revisions check`, `wp acf-revisions snapshots`, `wp acf-revisions test_bridge`
 
 = How It Works =
 
@@ -49,7 +49,7 @@ No. ACF Free does not include Flexible Content fields. ACF Pro 6.0 or later is r
 
 = Does this work with options pages? =
 
-Not yet. Options pages use the `wp_options` table, not post meta. WordPress revisions only support post-type data. Options page backup is planned for a future release.
+Yes. The last 20 states of ACF options pages are kept before each save. List and restore them with `wp acf-revisions options`.
 
 = Will this slow down my site? =
 
@@ -57,15 +57,17 @@ The performance impact is negligible. Each save copies approximately 100-150 met
 
 = Can I configure which post types are monitored? =
 
-Yes. Use the `acf_revisions_post_types` filter:
+Yes. Use the `acfr_post_types` filter:
 
-`add_filter( 'acf_revisions_post_types', function( $post_types ) { return array( 'page', 'post', 'my_cpt' ); } );`
+`add_filter( 'acfr_post_types', function( $post_types ) { return array( 'page', 'post', 'my_cpt' ); } );`
 
-= Can I change the field group key? =
+= Which field is used? =
 
-Yes. Use the `acf_revisions_field_group_key` filter:
+Flexible content fields are detected. Most tools expect the field name `sections`.
 
-`add_filter( 'acf_revisions_field_group_key', function( $key ) { return 'group_my_custom_key'; } );`
+= Are there known problems? =
+
+Yes. Version 1.0.0 can delete the sections of a page when it is saved in the classic editor. Do not use it on a live site.
 
 == Screenshots ==
 
@@ -78,7 +80,7 @@ Yes. Use the `acf_revisions_field_group_key` filter:
 * Initial release
 * Bridge hooks: copy ACF flexible content meta to/from revisions
 * Snapshot field group before acf/import_field_group
-* WP-CLI commands: check, snapshots, test-bridge
+* WP-CLI commands: check, snapshots, test_bridge
 * Admin tools page with integrity check
 * Uninstall cleanup
 

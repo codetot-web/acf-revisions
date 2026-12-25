@@ -2,6 +2,19 @@
 
 All notable changes to ACF Revisions are documented in this file.
 
+## [Unreleased]
+
+### Added
+- Flexible content fields are detected from the ACF registration, or from post meta when none is registered. Before, only `sections` was copied.
+- Meta keys are checked against the registered sub fields.
+- User guide, architecture, hooks, development notes and a review with known problems.
+
+### Changed
+- The guard looks at all detected flexible content fields.
+
+### Fixed
+- README: names of filters and commands that did not exist.
+
 ## [1.0.0] — 2026-06-27
 
 ### Added
@@ -14,7 +27,13 @@ All notable changes to ACF Revisions are documented in this file.
 - **WP-CLI Commands:**
   - `wp acf-revisions check` — Full integrity check with optional `--fix` and `--verbose`
   - `wp acf-revisions snapshots` — List field group import snapshots
-  - `wp acf-revisions test-bridge` — Test bridge hooks on a specific post
+  - `wp acf-revisions test_bridge` — Test bridge hooks on a specific post
+  - `wp acf-revisions revisions` — List revisions, or compare one with the post
+  - `wp acf-revisions restore` — Restore sections from a revision
+  - `wp acf-revisions options` — List and restore options page copies
+- **Guard and recovery:** Stop or repair a save that loses most sections.
+- **Options pages:** Keep the last 20 states.
+- **Revisions screen:** ACF Sections row, and a notice when the data differs from the latest revision.
 - **Admin Tools Page:** Tools → ACF Revisions with one-click integrity check and auto-fix.
-- **Uninstall Cleanup:** Removes all plugin data (snapshots, transients, per-post meta).
+- **Uninstall Cleanup:** Removes field group snapshots, transients and per-post meta.
 - **Activation Guard:** Verifies ACF Pro 6.0+ is active; deactivates with clear error if not.
