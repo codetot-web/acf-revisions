@@ -11,7 +11,7 @@ ACF Flexible Content stores each section in post meta such as `sections_0_title`
 | Data | Copy is made | Kept |
 | --- | --- | --- |
 | Sections of pages and posts | With each WordPress revision | As many as WordPress keeps revisions |
-| Sections before a save | On every ACF save | The last one per post |
+| Sections before a save | On every ACF save. Rows that lose all their values during the save are put back | The last one per post |
 | Fields of ACF options pages | Before every save of an options page | The last 20 |
 | Field groups with flexible content | When a field group is imported | The last 10 |
 
@@ -21,7 +21,7 @@ Most tools read only a flexible content field named **`sections`**. Copying to r
 
 ## Install
 
-Needs WordPress 6.4+, PHP 7.4+ and ACF PRO 6.0+. Upload the plugin folder to `wp-content/plugins` and activate it. Without ACF PRO it refuses to activate. There are no settings.
+Needs WordPress 6.4+, PHP 8.3+ (release 1.0.0: 7.4+) and ACF PRO 6.0+. Upload the plugin folder to `wp-content/plugins` and activate it. Without ACF PRO it refuses to activate. There are no settings.
 
 The plugin is not on WordPress.org.
 
@@ -51,7 +51,7 @@ wp acf-revisions revisions 34 6732
 wp acf-revisions restore 6732
 ```
 
-The first command lists the revisions of post 34, the second shows what differs from the post now, the third restores. Before confirming, check that **ACF keys on revision** is not 0: with 0, the command removes the current sections and puts nothing back. The command does not restore the list of layouts, so when sections were added, removed or moved since, use the admin instead.
+The first command lists the revisions of post 34, the second shows what differs from the post now, the third restores. It refuses a revision without section data. The sections from before the restore are kept in the option `_acfr_restore_backup_<post_id>`. In release 1.0.0 this command has [two problems](#in-release-100).
 
 **An options page:**
 
@@ -91,15 +91,26 @@ All start with `wp acf-revisions`. The name is `test_bridge`, with an underscore
 
 ## Known problems
 
-Found in the [review of 25 December 2026](reports/2026-12-25-review.md) of the `main` branch. The code of the first three is the same in the 1.0.0 release.
+### In release 1.0.0
+
+Fixed on `main`, not released yet:
 
 | Problem | What to do |
 | --- | --- |
 | Saving in the classic editor deletes the sections of the page. The new revision still has them | Deactivate the plugin, then see [Recover deleted sections](#recover-deleted-sections) |
 | On pages with 2 or more sections and 5 values or fewer in total, edits are undone on save | Deactivate the plugin |
+| `restore` with a revision without section data removes the present sections | Compare first with `revisions <post_id> <revision_id>` |
+| `restore` leaves out the list of layouts | Restore in the admin |
+
+### Not fixed yet
+
+| Problem | What to do |
+| --- | --- |
 | When the plugin blocks a save that would lose sections, a PHP error appears in place of the message. The sections are kept | Go back, reload the page and check the field group before saving again |
-| Values inside a **Group** field are not copied by the plugin | ACF PRO still copies them |
-| Backslashes are lost in the plugin's copies | Check code, paths and JSON after a restore |
+| With more than 10 options page copies, `options` lists a wrong index | Restore with negative numbers |
+| The integrity check reports posts without sections, and the fix writes to them | Use `--post_id` |
+
+All findings: [review of 25 December 2026](reports/2026-12-25-review.md).
 
 ### Recover deleted sections
 
@@ -113,7 +124,7 @@ wp post list --post_type=revision --post_status=inherit --post_parent=34 --field
 wp eval 'wp_restore_post_revision( 6732 );'
 ```
 
-Replace 6732 with the revision ID. ACF PRO must be active: it copies the fields back. Do not use `wp acf-revisions restore` here, it leaves out the list of layouts.
+Replace 6732 with the revision ID. ACF PRO must be active: it copies the fields back. Do not use `wp acf-revisions restore` of 1.0.0 here, it leaves out the list of layouts.
 
 ## Remove
 

@@ -39,7 +39,7 @@ There is no filter for the flexible content field. It is detected.
 | --- | --- |
 | `acfr_get_bridge()` | `ACFR_Bridge` or `null` |
 | `acfr_get_options()` | `ACFR_Options_Bridge` or `null` |
-| `acfr_restore_revision( int $revision_id )` | Number of keys copied. Only defined under WP-CLI |
+| `acfr_restore_revision( int $revision_id )` | Number of keys copied. Throws `InvalidArgumentException` when the ID is not a revision or has no section data. Only defined under WP-CLI |
 
 `ACFR_Bridge`:
 
@@ -50,7 +50,7 @@ There is no filter for the flexible content field. It is detected.
 | `get_acf_section_meta( $post_id )` | Section keys and values of a post or revision |
 | `diff_against_latest_revision( $post_id )` | `added`, `removed`, `changed`, `revision_id` |
 | `integrity_check( $args )` | `issues`, `fixed`, `total`. Arguments: `post_id`, `fix` |
-| `delete_acf_section_meta( $post_id )` | Nothing. **Given a revision, it deletes from the parent post** |
+| `delete_acf_section_meta( $post_id )` | Nothing. Deletes the section keys of a post or revision. In 1.0.0, given a revision, it deletes from the parent post |
 
 `ACFR_Options_Bridge`:
 

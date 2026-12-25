@@ -6,7 +6,7 @@
 
 Bridge hooks that save ACF Flexible Content field values and reference keys into WordPress post revisions, enabling recovery after accidental data loss.
 
-> **Warning:** version 1.0.0 can delete the sections of a page when it is saved in the classic editor. Do not use it on a live site. See [Known problems](docs/user-guide.md#known-problems).
+> **Warning:** version 1.0.0 can delete the sections of a page when it is saved in the classic editor. Do not use it on a live site. The fix is on `main` and not released yet. See [Known problems](docs/user-guide.md#known-problems).
 
 ## The Problem
 
@@ -43,7 +43,7 @@ Most tools expect a flexible content field named `sections`.
 
 - WordPress 6.4+
 - ACF Pro 6.0+
-- PHP 7.4+
+- PHP 8.3+
 
 ## Installation
 

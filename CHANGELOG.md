@@ -7,12 +7,19 @@ All notable changes to ACF Revisions are documented in this file.
 ### Added
 - Flexible content fields are detected from the ACF registration, or from post meta when none is registered. Before, only `sections` was copied.
 - Meta keys are checked against the registered sub fields.
+- Integration tests for saving and restoring.
 - User guide, architecture, hooks, development notes and a review with known problems.
 
 ### Changed
+- PHP 8.3 or later is required. Before, 7.4.
 - The guard looks at all detected flexible content fields.
 
 ### Fixed
+- Saving in the classic editor no longer deletes the sections of the live post. `delete_post_meta()` was called with a revision ID, which WordPress replaces with the parent post.
+- Edits on pages with few values are no longer undone. Recovery now restores only rows that lost all their keys during the save.
+- `wp acf-revisions restore` refuses a revision without section data. Before, it removed the present sections.
+- `wp acf-revisions restore` also restores the layout list, and its backup includes it.
+- Backslashes are kept in copies, recovery and restore.
 - README: names of filters and commands that did not exist.
 
 ## [1.0.0] — 2026-06-27
