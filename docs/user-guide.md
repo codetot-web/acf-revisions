@@ -2,7 +2,7 @@
 
 For site administrators. For hooks and stored data, see [hooks.md](hooks.md) and [architecture.md](architecture.md).
 
-> **Do not use 1.0.0 on a live site that edits pages in the classic editor.** Saving a page can delete its section data. See [Known problems](#known-problems).
+> **Do not use 1.0.0 or 1.0.1 on a live site that edits pages in the classic editor.** Saving a page can delete its section data. Use 1.0.2 or later. See [Known problems](#known-problems).
 
 ## What it does
 
@@ -21,7 +21,7 @@ Most tools read only a flexible content field named **`sections`**. Copying to r
 
 ## Install
 
-Needs WordPress 6.4+, PHP 8.3+ (release 1.0.0: 7.4+) and ACF PRO 6.0+. Upload the plugin folder to `wp-content/plugins` and activate it. Without ACF PRO it refuses to activate. There are no settings.
+Needs WordPress 6.4+, PHP 8.3+ (1.0.0 and 1.0.1: 7.4+) and ACF PRO 6.0+. Upload the plugin folder to `wp-content/plugins` and activate it. Without ACF PRO it refuses to activate. There are no settings.
 
 The plugin is not on WordPress.org.
 
@@ -51,7 +51,7 @@ wp acf-revisions revisions 34 6732
 wp acf-revisions restore 6732
 ```
 
-The first command lists the revisions of post 34, the second shows what differs from the post now, the third restores. It refuses a revision without section data. The sections from before the restore are kept in the option `_acfr_restore_backup_<post_id>`. In release 1.0.0 this command has [two problems](#in-release-100).
+The first command lists the revisions of post 34, the second shows what differs from the post now, the third restores. It refuses a revision without section data. The sections from before the restore are kept in the option `_acfr_restore_backup_<post_id>`. In 1.0.0 and 1.0.1 this command has [two problems](#in-100-and-101).
 
 **An options page:**
 
@@ -91,9 +91,9 @@ All start with `wp acf-revisions`. The name is `test_bridge`, with an underscore
 
 ## Known problems
 
-### In release 1.0.0
+### In 1.0.0 and 1.0.1
 
-Fixed on `main`, not released yet:
+Fixed in 1.0.2:
 
 | Problem | What to do |
 | --- | --- |
@@ -124,7 +124,7 @@ wp post list --post_type=revision --post_status=inherit --post_parent=34 --field
 wp eval 'wp_restore_post_revision( 6732 );'
 ```
 
-Replace 6732 with the revision ID. ACF PRO must be active: it copies the fields back. Do not use `wp acf-revisions restore` of 1.0.0 here, it leaves out the list of layouts.
+Replace 6732 with the revision ID. ACF PRO must be active: it copies the fields back. Do not use `wp acf-revisions restore` of 1.0.0 or 1.0.1 here, it leaves out the list of layouts.
 
 ## Remove
 

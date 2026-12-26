@@ -261,8 +261,8 @@ class ACFR_Options_Bridge {
 		if ( is_array( $unser ) ) {
 			return sprintf( '(%d items)', count( $unser ) );
 		}
-		if ( strlen( $value ) > 60 ) {
-			return substr( $value, 0, 60 ) . '...';
+		if ( mb_strlen( $value ) > 60 ) {
+			return mb_substr( $value, 0, 60 ) . '...';
 		}
 		return $value;
 	}

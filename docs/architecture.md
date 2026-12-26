@@ -1,6 +1,6 @@
 # Architecture
 
-Describes the `main` branch. Release 1.0.0 (`4f9a5b8`) differs, see the [changelog](../CHANGELOG.md).
+Describes version 1.0.2. Earlier versions differ, see the [changelog](../CHANGELOG.md).
 
 | File | Role |
 | --- | --- |
@@ -63,6 +63,6 @@ WordPress removes one level of backslashes from meta values when it stores them.
 | `_acfr_options_backups` | option | Last 20 options page copies, oldest first | No |
 | `_acfr_restore_backup_<post_id>` | option | Sections before `wp acf-revisions restore`. No command reads it | No |
 | `_acfr_auto_restore_log` | option | Last automatic recovery | No |
-| `_acfr_auto_restore_failed` | option | Only written by 1.0.0 | No |
+| `_acfr_auto_restore_failed` | option | Only written by 1.0.0 and 1.0.1 | No |
 
 Section keys are also stored as meta of revision posts and disappear with the revision.
