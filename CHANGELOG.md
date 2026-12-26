@@ -2,7 +2,7 @@
 
 All notable changes to ACF Revisions are documented in this file.
 
-## [Unreleased]
+## [1.0.2] — 2026-12-26
 
 ### Added
 - Flexible content fields are detected from the ACF registration, or from post meta when none is registered. Before, only `sections` was copied.
@@ -20,7 +20,15 @@ All notable changes to ACF Revisions are documented in this file.
 - `wp acf-revisions restore` refuses a revision without section data. Before, it removed the present sections.
 - `wp acf-revisions restore` also restores the layout list, and its backup includes it.
 - Backslashes are kept in copies, recovery and restore.
+- Long values are also cut between characters in the output of WP-CLI commands.
 - README: names of filters and commands that did not exist.
+
+## [1.0.1] — 2026-08-25
+
+Installed on some sites, never published as a release. It still has the data loss of 1.0.0.
+
+### Fixed
+- PHP error when viewing a post revision. Long values were cut with `substr()`, which could split a character, for example a Vietnamese letter, and the text comparison of WordPress stopped on it. They are now cut with `mb_substr()`.
 
 ## [1.0.0] — 2026-06-27
 

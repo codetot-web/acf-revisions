@@ -3,7 +3,7 @@
  * Plugin Name:       ACF Revisions
  * Plugin URI:        https://github.com/codetot-web/acf-revisions
  * Description:       Bridge hooks that save ACF Flexible Content field values and reference keys into WordPress post revisions, enabling recovery after accidental data loss.
- * Version:           1.0.0
+ * Version:           1.0.2
  * Requires at least: 6.4
  * Requires PHP:      8.3
  * Author:            CODE TOT JSC
@@ -22,7 +22,7 @@
 // Exit if accessed directly.
 defined( 'ABSPATH' ) || exit;
 
-define( 'ACFR_VERSION', '1.0.0' );
+define( 'ACFR_VERSION', '1.0.2' );
 define( 'ACFR_FILE', __FILE__ );
 define( 'ACFR_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ACFR_URL', plugin_dir_url( __FILE__ ) );

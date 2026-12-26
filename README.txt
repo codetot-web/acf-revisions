@@ -3,7 +3,7 @@ Contributors: codetot
 Tags: acf, advanced custom fields, revisions, flexible content
 Requires at least: 6.4
 Tested up to: 7.0
-Stable tag: 1.0.0
+Stable tag: 1.0.2
 Requires PHP: 8.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -67,7 +67,7 @@ Flexible content fields are detected. Most tools expect the field name `sections
 
 = Are there known problems? =
 
-Yes. Version 1.0.0 can delete the sections of a page when it is saved in the classic editor. Do not use it on a live site.
+Versions 1.0.0 and 1.0.1 can delete the sections of a page when it is saved in the classic editor. Use 1.0.2 or later. Smaller known problems are in docs/user-guide.md.
 
 == Screenshots ==
 
@@ -75,6 +75,17 @@ Yes. Version 1.0.0 can delete the sections of a page when it is saved in the cla
 2. ACF Sections diff in the WordPress revision comparison page
 
 == Changelog ==
+
+= 1.0.2 =
+* Fix: saving in the classic editor no longer deletes the sections of the page
+* Fix: edits on pages with few values are no longer undone
+* Fix: `wp acf-revisions restore` refuses a revision without section data, and restores the layout list too
+* Fix: backslashes are kept
+* Flexible content fields with any name are detected
+* Requires PHP 8.3 or later
+
+= 1.0.1 =
+* Fix: PHP error when viewing a post revision with long UTF-8 values
 
 = 1.0.0 =
 * Initial release
@@ -85,6 +96,9 @@ Yes. Version 1.0.0 can delete the sections of a page when it is saved in the cla
 * Uninstall cleanup
 
 == Upgrade Notice ==
+
+= 1.0.2 =
+Fixes the loss of sections on save in the classic editor. Requires PHP 8.3.
 
 = 1.0.0 =
 Initial release.

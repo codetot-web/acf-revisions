@@ -253,8 +253,8 @@ wp acf-revisions test-bridge --post_id=123</code></pre>
 
 				if ( is_array( $meta_value ) ) {
 					$output .= sprintf( "    %s: (%d items)\n", $field_name, count( $meta_value ) );
-				} elseif ( is_string( $meta_value ) && strlen( $meta_value ) > 80 ) {
-					$output .= sprintf( "    %s: %s...\n", $field_name, substr( $meta_value, 0, 80 ) );
+				} elseif ( is_string( $meta_value ) && mb_strlen( $meta_value ) > 80 ) {
+					$output .= sprintf( "    %s: %s...\n", $field_name, mb_substr( $meta_value, 0, 80 ) );
 				} elseif ( is_string( $meta_value ) && '' !== $meta_value ) {
 					$output .= sprintf( "    %s: %s\n", $field_name, $meta_value );
 				}

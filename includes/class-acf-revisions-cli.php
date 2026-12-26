@@ -192,7 +192,7 @@ class ACFR_CLI extends WP_CLI_Command {
 		$sample = array_slice( array_keys( $acf_meta ), 0, 5 );
 		foreach ( $sample as $key ) {
 			$val = is_string( $acf_meta[ $key ] ) ? $acf_meta[ $key ] : '(complex)';
-			WP_CLI::log( "  $key => " . substr( $val, 0, 60 ) );
+			WP_CLI::log( "  $key => " . mb_substr( $val, 0, 60 ) );
 		}
 
 		// 2. Verify _sections reference key.
@@ -471,8 +471,8 @@ class ACFR_CLI extends WP_CLI_Command {
 		if ( is_array( $value ) ) {
 			return sprintf( '(%d items)', count( $value ) );
 		}
-		if ( is_string( $value ) && strlen( $value ) > 60 ) {
-			return substr( $value, 0, 60 ) . '...';
+		if ( is_string( $value ) && mb_strlen( $value ) > 60 ) {
+			return mb_substr( $value, 0, 60 ) . '...';
 		}
 		return (string) $value;
 	}

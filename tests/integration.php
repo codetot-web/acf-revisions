@@ -179,6 +179,15 @@ unset( $_GET['meta-box-loader'] );
 $check( 'metabox request keeps the sections', array( 'n1', 'n2' ), $titles( $id ) );
 $check( 'metabox request updates the revision', 'n1', get_post_meta( $latest( $id ), 'sections_0_title', true ) );
 
+// 8. Long values are cut between characters. Half a character breaks the revisions screen of WordPress.
+$id = $page();
+$save( $id, $rows( array( str_repeat( 'x', 79 ) . 'ế' . str_repeat( 'ộ', 40 ), 'short' ) ) );
+require_once dirname( __DIR__ ) . '/includes/class-acf-revisions-admin.php';
+$summary = ( new ACFR_Admin() )->render_revision_field( '', 'acfr_sections', get_post( $latest( $id ) ) );
+$check( 'summary has the long value', true, str_contains( $summary, str_repeat( 'x', 79 ) ) );
+$check( 'summary is valid UTF-8', true, 1 === preg_match( '//u', $summary ) );
+$check( 'options summary is valid UTF-8', true, 1 === preg_match( '//u', ACFR_Options_Bridge::format_value( str_repeat( 'x', 59 ) . 'ếộ' ) ) );
+
 foreach ( $acfr_pages as $id ) {
 	delete_option( "_acfr_restore_backup_$id" );
 	wp_delete_post( $id, true );
