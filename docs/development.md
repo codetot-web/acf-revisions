@@ -30,4 +30,4 @@ Before a release, check by hand on a site with a flexible content field named `s
 1. Set the version in `acf-revisions.php` (header and `ACFR_VERSION`), `Stable tag` in `README.txt`, and both changelogs.
 2. Merge to `main`, tag `v<version>` and publish a GitHub release.
 
-Publishing a release also starts **Deploy to WordPress.org**. It failed for 1.0.0, and the plugin was not on WordPress.org on 25 December 2026. Until it is accepted there, expect that run to fail.
+No workflow uploads the plugin to WordPress.org. On 26 December 2026 it was not listed there. Once it is accepted, upload by hand.
